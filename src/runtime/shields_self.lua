@@ -16,7 +16,7 @@ local math_max = math.max
 local util = util
 
 local CONSUMPTION_PER_HITPOINT = CONSUMPTION_PER_HITPOINT
-local values = CONSTANTS
+local CONSTANTS = CONSTANTS
 
 on_init_globals(function()
 	storage.shields = {}
@@ -202,7 +202,7 @@ function refresh_self_shields_max_health(force, tick)
 end
 
 function create_self_shield(entity, tick)
-	if values.self_blacklist[entity.name] then return end
+	if CONSTANTS.self_blacklist[entity.name] then return end
 	local index = entity.unit_number
 	if shields[index] or entity.max_health <= 0 then return end -- wut
 	track_entity_destruction(entity)
@@ -256,7 +256,7 @@ function create_self_shield(entity, tick)
 			local tracked_data = shield_generator.tracked[index]
 
 			if tracked_data then
-				tracked_data.height = tracked_data.height + values.BAR_HEIGHT * 2
+				tracked_data.height = tracked_data.height + CONSTANTS.BAR_HEIGHT * 2
 
 				if tracked_data.shield_bar then
 					hide_delegated_shield_bars(tracked_data)
@@ -389,7 +389,7 @@ on_built_entity(function(event)
 	local created_entity, tick = event.entity, event.tick
 
 	if
-		values.allowed_types_self[created_entity.type] and
+		CONSTANTS.allowed_types_self[created_entity.type] and
 		(not created_entity.force or created_entity.force.technologies['shield-generators-turret-shields-basics'].researched)
 	then
 		-- create turret shield first
@@ -409,7 +409,7 @@ on_built_entity(function(event)
 			},
 
 			force = created_entity.force,
-			name = values.SELF_GENERATORS
+			name = CONSTANTS.SELF_GENERATORS
 		})
 
 		local shield_to_self_map = shield_to_self_map()
@@ -471,7 +471,7 @@ local function destroy_shield(index, tick)
 			local child = shield_generators_bound[index].tracked[index]
 
 			if child then
-				child.height = child.height - values.BAR_HEIGHT * 2
+				child.height = child.height - CONSTANTS.BAR_HEIGHT * 2
 
 				if child.shield_bar then
 					hide_delegated_shield_bars(child)
@@ -531,7 +531,7 @@ script_hook(defines.events.on_research_finished, function(event)
 		for name, surface in pairs(game.surfaces) do
 			local found = surface.find_entities_filtered({
 				force = event.research.force,
-				type = values._allowed_types_self,
+				type = CONSTANTS._allowed_types_self,
 			})
 
 			for i, ent in ipairs(found) do
@@ -540,11 +540,11 @@ script_hook(defines.events.on_research_finished, function(event)
 		end
 	end
 
-	if values.SENTRY_REBUILD_TRIGGERS[event.research.name] then
+	if CONSTANTS.SENTRY_REBUILD_TRIGGERS[event.research.name] then
 		refresh_turret_shields(event.research.force)
 	end
 
-	if values.TECH_REBUILD_TRIGGERS[event.research.name] then
+	if CONSTANTS.TECH_REBUILD_TRIGGERS[event.research.name] then
 		rebuild_turret_shield_speed_cache()
 	end
 end)
@@ -554,7 +554,7 @@ script_hook(defines.events.on_research_reversed, function(event)
 		for name, surface in pairs(game.surfaces) do
 			local found = surface.find_entities_filtered({
 				force = event.research.force,
-				type = values._allowed_types_self,
+				type = CONSTANTS._allowed_types_self,
 			})
 
 			local tick = event.tick
@@ -565,18 +565,18 @@ script_hook(defines.events.on_research_reversed, function(event)
 		end
 	end
 
-	if values.SENTRY_REBUILD_TRIGGERS[event.research.name] then
+	if CONSTANTS.SENTRY_REBUILD_TRIGGERS[event.research.name] then
 		refresh_turret_shields(event.research.force)
 	end
 
-	if values.TECH_REBUILD_TRIGGERS[event.research.name] then
+	if CONSTANTS.TECH_REBUILD_TRIGGERS[event.research.name] then
 		rebuild_turret_shield_speed_cache()
 	end
 end)
 
-local VISUAL_DAMAGE_BAR_SHRINK_SPEED = values.VISUAL_DAMAGE_BAR_SHRINK_SPEED
-local VISUAL_DAMAGE_BAR_WAIT_TICKS = values.VISUAL_DAMAGE_BAR_WAIT_TICKS
-local VISUAL_DAMAGE_BAR_WAIT_TICKS_MAX = values.VISUAL_DAMAGE_BAR_WAIT_TICKS_MAX
+local VISUAL_DAMAGE_BAR_SHRINK_SPEED = CONSTANTS.VISUAL_DAMAGE_BAR_SHRINK_SPEED
+local VISUAL_DAMAGE_BAR_WAIT_TICKS = CONSTANTS.VISUAL_DAMAGE_BAR_WAIT_TICKS
+local VISUAL_DAMAGE_BAR_WAIT_TICKS_MAX = CONSTANTS.VISUAL_DAMAGE_BAR_WAIT_TICKS_MAX
 local set_right_bottom = set_right_bottom
 local lerp = util.lerp
 
@@ -679,7 +679,7 @@ function tick_self_shields(tick, delay, max_time, max_speed)
 
 					set_right_bottom(tracked_data.shield_bar_visual, tracked_data.unit, -tracked_data.width + 2 * tracked_data.width * tracked_data.shield_health_last / tracked_data.max_health, tracked_data.height)
 					set_right_bottom(tracked_data.shield_bar, tracked_data.unit, -tracked_data.width + 2 * tracked_data.width * tracked_data.shield_health / tracked_data.max_health, tracked_data.height)
-					set_right_bottom(tracked_data.shield_bar_buffer, tracked_data.unit, -tracked_data.width + 2 * tracked_data.width * energy / tracked_data.max_energy, tracked_data.height + values.BAR_HEIGHT)
+					set_right_bottom(tracked_data.shield_bar_buffer, tracked_data.unit, -tracked_data.width + 2 * tracked_data.width * energy / tracked_data.max_energy, tracked_data.height + CONSTANTS.BAR_HEIGHT)
 				-- we don't have any energy, but visual red bar is above current health, shrink it
 				elseif tracked_data.shield_health_last > tracked_data.shield_health then
 					if tick - tracked_data.last_damage > VISUAL_DAMAGE_BAR_WAIT_TICKS or tick - tracked_data.last_damage_bar > VISUAL_DAMAGE_BAR_WAIT_TICKS_MAX then
@@ -697,7 +697,7 @@ function tick_self_shields(tick, delay, max_time, max_speed)
 					-- update bars before untracking
 
 					set_right_bottom(tracked_data.shield_bar, tracked_data.unit, -tracked_data.width + 2 * tracked_data.width * tracked_data.shield_health / tracked_data.max_health, tracked_data.height)
-					set_right_bottom(tracked_data.shield_bar_buffer, tracked_data.unit, -tracked_data.width, tracked_data.height + values.BAR_HEIGHT)
+					set_right_bottom(tracked_data.shield_bar_buffer, tracked_data.unit, -tracked_data.width, tracked_data.height + CONSTANTS.BAR_HEIGHT)
 
 					-- remove shield from dirty list if energy empty and is not connected to any power network
 					tracked_data.dirty = false
@@ -708,7 +708,7 @@ function tick_self_shields(tick, delay, max_time, max_speed)
 					end
 				end
 			elseif energy < tracked_data.max_energy then
-				set_right_bottom(tracked_data.shield_bar_buffer, tracked_data.unit, -tracked_data.width + 2 * tracked_data.width * energy / tracked_data.max_energy, tracked_data.height + values.BAR_HEIGHT)
+				set_right_bottom(tracked_data.shield_bar_buffer, tracked_data.unit, -tracked_data.width + 2 * tracked_data.width * energy / tracked_data.max_energy, tracked_data.height + CONSTANTS.BAR_HEIGHT)
 
 				if not tracked_data.shield.is_connected_to_electric_network() then
 					-- remove shield from dirty list if energy half-full/empty and is not connected to any power network

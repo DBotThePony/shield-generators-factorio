@@ -22,11 +22,11 @@ local disttosqr = util.disttosqr
 local distance = util.distance
 
 local CONSUMPTION_PER_HITPOINT = CONSUMPTION_PER_HITPOINT
-local values = CONSTANTS
+local CONSTANTS = CONSTANTS
 
-local VISUAL_DAMAGE_BAR_SHRINK_SPEED = values.VISUAL_DAMAGE_BAR_SHRINK_SPEED
-local VISUAL_DAMAGE_BAR_WAIT_TICKS = values.VISUAL_DAMAGE_BAR_WAIT_TICKS
-local VISUAL_DAMAGE_BAR_WAIT_TICKS_MAX = values.VISUAL_DAMAGE_BAR_WAIT_TICKS_MAX
+local VISUAL_DAMAGE_BAR_SHRINK_SPEED = CONSTANTS.VISUAL_DAMAGE_BAR_SHRINK_SPEED
+local VISUAL_DAMAGE_BAR_WAIT_TICKS = CONSTANTS.VISUAL_DAMAGE_BAR_WAIT_TICKS
+local VISUAL_DAMAGE_BAR_WAIT_TICKS_MAX = CONSTANTS.VISUAL_DAMAGE_BAR_WAIT_TICKS_MAX
 local set_right_bottom = set_right_bottom
 local lerp = util.lerp
 
@@ -263,11 +263,11 @@ function rebuild_shield_provider_dirty_lists(shield_generator, tick)
 			position = shield_generator.unit.position,
 			radius = RANGE_DEF[shield_generator.unit.name],
 			force = shield_generator.unit.force,
-			type = values._allowed_types,
+			type = CONSTANTS._allowed_types,
 		})
 
 		for i, ent in ipairs(found) do
-			if not values.blacklist[ent.name] then
+			if not CONSTANTS.blacklist[ent.name] then
 				bind_shield(ent, shield_generator, tick)
 			end
 		end
@@ -310,7 +310,7 @@ function bind_shield(entity, shield_provider, tick)
 	local width, height = util.determineDimensions(entity)
 
 	if shields[unit_number] then
-		height = height + values.BAR_HEIGHT * 2
+		height = height + CONSTANTS.BAR_HEIGHT * 2
 	end
 
 	-- create tracked data for shield state
@@ -352,7 +352,7 @@ local function initialize_shield_provider(entity, tick, old_data)
 	track_entity_destruction(entity)
 
 	local width, height = util.determineDimensions(entity)
-	height = height + values.BAR_HEIGHT
+	height = height + CONSTANTS.BAR_HEIGHT
 
 	entity.electric_buffer_size = entity.electric_buffer_size * settings.global['shield-generators-provider-capacity'].value
 
@@ -402,11 +402,11 @@ local function initialize_shield_provider(entity, tick, old_data)
 		position = entity.position,
 		radius = RANGE_DEF[entity.name],
 		force = entity.force,
-		type = values._allowed_types,
+		type = CONSTANTS._allowed_types,
 	})
 
 	for i, ent in ipairs(found) do
-		if not values.blacklist[ent.name] then
+		if not CONSTANTS.blacklist[ent.name] then
 			bind_shield(ent, data, tick)
 		end
 	end
@@ -447,7 +447,7 @@ on_built_entity(function(event)
 
 	if RANGE_DEF[created_entity.name] then
 		initialize_shield_provider(created_entity, tick)
-	elseif values.allowed_types[created_entity.type] and not values.blacklist[created_entity.name] then
+	elseif CONSTANTS.allowed_types[created_entity.type] and not CONSTANTS.blacklist[created_entity.name] then
 		-- create provider shield second
 		local provider_data = find_shield_provider(created_entity.force, created_entity.position, created_entity.surface)
 		if not provider_data then return end

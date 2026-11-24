@@ -18,7 +18,7 @@
 -- OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 -- DEALINGS IN THE SOFTWARE.
 
-local values = {
+CONSTANTS = {
 	BACKGROUND_COLOR = {40 / 255, 40 / 255, 40 / 255},
 	SHIELD_COLOR = {243 / 255, 236 / 255, 53 / 255},
 	SHIELD_COLOR_VISUAL = {1, 0, 0},
@@ -28,18 +28,16 @@ local values = {
 	BAR_HEIGHT = 0.15,
 }
 
-_G.CONSTANTS = values
+CONSTANTS.SHIELD_RADIUS_COLOR = {243 / 255, 236 / 255, 53 / 255, 15 / 255}
+CONSTANTS.SHIELD_RADIUS_COLOR[1] = CONSTANTS.SHIELD_RADIUS_COLOR[1] * CONSTANTS.SHIELD_RADIUS_COLOR[4]
+CONSTANTS.SHIELD_RADIUS_COLOR[2] = CONSTANTS.SHIELD_RADIUS_COLOR[2] * CONSTANTS.SHIELD_RADIUS_COLOR[4]
+CONSTANTS.SHIELD_RADIUS_COLOR[3] = CONSTANTS.SHIELD_RADIUS_COLOR[3] * CONSTANTS.SHIELD_RADIUS_COLOR[4]
 
-values.SHIELD_RADIUS_COLOR = {243 / 255, 236 / 255, 53 / 255, 15 / 255}
-values.SHIELD_RADIUS_COLOR[1] = values.SHIELD_RADIUS_COLOR[1] * values.SHIELD_RADIUS_COLOR[4]
-values.SHIELD_RADIUS_COLOR[2] = values.SHIELD_RADIUS_COLOR[2] * values.SHIELD_RADIUS_COLOR[4]
-values.SHIELD_RADIUS_COLOR[3] = values.SHIELD_RADIUS_COLOR[3] * values.SHIELD_RADIUS_COLOR[4]
+CONSTANTS.VISUAL_DAMAGE_BAR_SHRINK_SPEED = 0.01
+CONSTANTS.VISUAL_DAMAGE_BAR_WAIT_TICKS = 30
+CONSTANTS.VISUAL_DAMAGE_BAR_WAIT_TICKS_MAX = 90
 
-values.VISUAL_DAMAGE_BAR_SHRINK_SPEED = 0.01
-values.VISUAL_DAMAGE_BAR_WAIT_TICKS = 30
-values.VISUAL_DAMAGE_BAR_WAIT_TICKS_MAX = 90
-
-values.GENERATORS = {
+CONSTANTS.GENERATORS = {
 	'shield-generators-generator',
 	'shield-generators-generator-advanced',
 	'shield-generators-generator-elite',
@@ -47,7 +45,7 @@ values.GENERATORS = {
 }
 
 
-values.TURRET_SHIELD_CAPACITY_RESEARCH = {
+CONSTANTS.TURRET_SHIELD_CAPACITY_RESEARCH = {
 	{15, {}, 100, 30},
 	{25, {{'military-3', false}}, 150, 30},
 
@@ -55,9 +53,9 @@ values.TURRET_SHIELD_CAPACITY_RESEARCH = {
 	{45, {{'military-4', false}}, 500, 45},
 }
 
-values.SUPERCONDUCTING_PERCENT = settings.startup['shield-generators-superconducting-percent'].value
+CONSTANTS.SUPERCONDUCTING_PERCENT = settings.startup['shield-generators-superconducting-percent'].value
 
-values.TURRET_SHIELD_INPUT_RESEARCH = {
+CONSTANTS.TURRET_SHIELD_INPUT_RESEARCH = {
 	{25, {}, 250, 30},
 	{35, {{'military-3', false}}, 350, 45},
 
@@ -68,15 +66,15 @@ values.TURRET_SHIELD_INPUT_RESEARCH = {
 	{65, {{'space-science-pack', true}}, 1500, 60}, -- final level
 }
 
-values.SELF_GENERATORS = {
+CONSTANTS.SELF_GENERATORS = {
 	'shield-generators-interface-0'
 }
 
-for i, data in ipairs(values.TURRET_SHIELD_INPUT_RESEARCH) do
-	table.insert(values.SELF_GENERATORS, 'shield-generators-interface-' .. i)
+for i, data in ipairs(CONSTANTS.TURRET_SHIELD_INPUT_RESEARCH) do
+	table.insert(CONSTANTS.SELF_GENERATORS, 'shield-generators-interface-' .. i)
 end
 
-values.TURRET_SHIELD_SPEED_RESEARCH = {
+CONSTANTS.TURRET_SHIELD_SPEED_RESEARCH = {
 	{25, {}, 300, 30},
 	{45, {{'military-3', false}}, 400, 30},
 
@@ -86,7 +84,7 @@ values.TURRET_SHIELD_SPEED_RESEARCH = {
 	{85, {{'space-science-pack', true}}, 1000, 60}, -- final level
 }
 
-values.SHIELD_SPEED_RESEARCH = {
+CONSTANTS.SHIELD_SPEED_RESEARCH = {
 	{15, {}, 200, 30},
 	{25, {}, 300, 30},
 	{35, {{'military-3', false}}, 400, 30},
@@ -100,30 +98,30 @@ values.SHIELD_SPEED_RESEARCH = {
 	{65, {{'space-science-pack', true}}, 2000, 90},
 }
 
-values.TECH_REBUILD_TRIGGERS = {}
+CONSTANTS.TECH_REBUILD_TRIGGERS = {}
 
-for i in ipairs(values.SHIELD_SPEED_RESEARCH) do
-	values.TECH_REBUILD_TRIGGERS['shield-generators-provider-shield-speed-' .. i] = true
+for i in ipairs(CONSTANTS.SHIELD_SPEED_RESEARCH) do
+	CONSTANTS.TECH_REBUILD_TRIGGERS['shield-generators-provider-shield-speed-' .. i] = true
 end
 
-for i in ipairs(values.TURRET_SHIELD_SPEED_RESEARCH) do
-	values.TECH_REBUILD_TRIGGERS['shield-generators-turret-shield-speed-' .. i] = true
+for i in ipairs(CONSTANTS.TURRET_SHIELD_SPEED_RESEARCH) do
+	CONSTANTS.TECH_REBUILD_TRIGGERS['shield-generators-turret-shield-speed-' .. i] = true
 end
 
-values.SENTRY_REBUILD_TRIGGERS = {}
+CONSTANTS.SENTRY_REBUILD_TRIGGERS = {}
 
-for i in ipairs(values.TURRET_SHIELD_INPUT_RESEARCH) do
-	values.SENTRY_REBUILD_TRIGGERS['shield-generators-turret-shield-input-' .. i] = true
+for i in ipairs(CONSTANTS.TURRET_SHIELD_INPUT_RESEARCH) do
+	CONSTANTS.SENTRY_REBUILD_TRIGGERS['shield-generators-turret-shield-input-' .. i] = true
 end
 
-for i in ipairs(values.TURRET_SHIELD_CAPACITY_RESEARCH) do
-	values.SENTRY_REBUILD_TRIGGERS['shield-generators-turret-shield-capacity-' .. i] = true
+for i in ipairs(CONSTANTS.TURRET_SHIELD_CAPACITY_RESEARCH) do
+	CONSTANTS.SENTRY_REBUILD_TRIGGERS['shield-generators-turret-shield-capacity-' .. i] = true
 end
 
 -- lookup hash table
-values.allowed_types = {}
+CONSTANTS.allowed_types = {}
 
-values.allowed_types_self = {
+CONSTANTS.allowed_types_self = {
 	['turret'] = true,
 	['ammo-turret'] = true,
 	['electric-turret'] = true,
@@ -131,19 +129,19 @@ values.allowed_types_self = {
 	['artillery-turret'] = true,
 }
 
-values.filter_types_self = {}
+CONSTANTS.filter_types_self = {}
 
-for protoname in pairs(values.allowed_types_self) do
-	table.insert(values.filter_types_self, {
+for protoname in pairs(CONSTANTS.allowed_types_self) do
+	table.insert(CONSTANTS.filter_types_self, {
 		filter = 'type',
 		type = protoname
 	})
 end
 
-values._allowed_types_self = {}
+CONSTANTS._allowed_types_self = {}
 
 -- array to pass to find_entities_filtered and to build hash above
-values._allowed_types = {
+CONSTANTS._allowed_types = {
 	-- space age
 	'agricultural-tower',
 	'asteroid-collector',
@@ -217,45 +215,45 @@ values._allowed_types = {
 	'infinity-container', -- editor specific
 }
 
-values.blacklist = {}
-values.self_blacklist = {}
+CONSTANTS.blacklist = {}
+CONSTANTS.self_blacklist = {}
 
-values._blacklist = {
+CONSTANTS._blacklist = {
 	'tf-pole', -- tidy factory pole
 }
 
-values._self_blacklist = {
+CONSTANTS._self_blacklist = {
 	'chcs-heliostat-mirror', -- solar panel from solar laser
 }
 
-values.filter_types = {}
+CONSTANTS.filter_types = {}
 
-for i, _type in ipairs(values._allowed_types) do
-	values.allowed_types[_type] = true
+for i, _type in ipairs(CONSTANTS._allowed_types) do
+	CONSTANTS.allowed_types[_type] = true
 
-	table.insert(values.filter_types, {
+	table.insert(CONSTANTS.filter_types, {
 		filter = 'type',
 		type = _type
 	})
 end
 
-for _, provider in ipairs(values.GENERATORS) do
-	table.insert(values.filter_types, {
+for _, provider in ipairs(CONSTANTS.GENERATORS) do
+	table.insert(CONSTANTS.filter_types, {
 		filter = 'name',
 		name = provider
 	})
 end
 
-for i, _type in ipairs(values._blacklist) do
-	values.blacklist[_type] = true
+for i, _type in ipairs(CONSTANTS._blacklist) do
+	CONSTANTS.blacklist[_type] = true
 end
 
-for i, _type in ipairs(values._self_blacklist) do
-	values.self_blacklist[_type] = true
+for i, _type in ipairs(CONSTANTS._self_blacklist) do
+	CONSTANTS.self_blacklist[_type] = true
 end
 
-for _type in pairs(values.allowed_types_self) do
-	table.insert(values._allowed_types_self, _type)
+for _type in pairs(CONSTANTS.allowed_types_self) do
+	table.insert(CONSTANTS._allowed_types_self, _type)
 end
 
-return values
+return CONSTANTS

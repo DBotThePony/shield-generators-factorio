@@ -18,7 +18,7 @@
 -- OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 -- DEALINGS IN THE SOFTWARE.
 
-require('__shield-generators__/values')
+require('__shield-generators__/constants')
 
 require('__shield-generators__/src/runtime/hook')
 require('__shield-generators__/src/runtime/visual_functions')
