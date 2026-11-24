@@ -691,7 +691,7 @@ function tick_self_shields(tick, delay, max_time, max_speed)
 
 					set_right_bottom(tracked_data.shield_bar_visual, tracked_data.unit, -tracked_data.width + 2 * tracked_data.width * tracked_data.shield_health_last / tracked_data.max_health, tracked_data.height)
 					set_right_bottom(tracked_data.shield_bar, tracked_data.unit, -tracked_data.width + 2 * tracked_data.width * tracked_data.shield_health / tracked_data.max_health, tracked_data.height)
-				-- at least, we check connection to any electrical grid
+				-- at last, we check connection to any electrical grid
 				-- if we are not connected to any electrical grid, stop ticking
 				elseif not tracked_data.shield.is_connected_to_electric_network() or tracked_data.disabled then
 					-- update bars before untracking
