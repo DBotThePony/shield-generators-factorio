@@ -651,7 +651,7 @@ function tick_self_shields(tick, delay, max_time, max_speed)
 					-- first 1.5 seconds - base recharge rate
 					-- then linearly increase to triple speed
 					-- in next 3 seconds
-					if tracked_data.last_damage and tick - tracked_data.last_damage > 90 then
+					if tracked_data.last_damage and tick - tracked_data.last_damage > delay then
 						mult = lerp((tick - tracked_data.last_damage - delay) / max_time, 1, max_speed)
 					end
 
