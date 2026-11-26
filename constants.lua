@@ -53,7 +53,7 @@ CONSTANTS.TURRET_SHIELD_CAPACITY_RESEARCH = {
 	{45, {{'military-4', false}}, 500, 45},
 }
 
-CONSTANTS.SUPERCONDUCTING_PERCENT = settings.startup['shield-generators-superconducting-percent'].value
+CONSTANTS.SUPERCONDUCTING_PERCENT = settings.startup['shield-generators-superconducting-percent'].value / 100.0
 
 CONSTANTS.TURRET_SHIELD_INPUT_RESEARCH = {
 	{25, {}, 250, 30},
@@ -98,24 +98,25 @@ CONSTANTS.SHIELD_SPEED_RESEARCH = {
 	{65, {{'space-science-pack', true}}, 2000, 90},
 }
 
-CONSTANTS.TECH_REBUILD_TRIGGERS = {}
+CONSTANTS.TURRET_SHIELD_SPEED_RESEARCH_MAPPING = {}
+CONSTANTS.TURRET_SHIELD_INPUT_RESEARCH_MAPPING = {}
+CONSTANTS.TURRET_SHIELD_CAPACITY_RESEARCH_MAPPING = {}
+CONSTANTS.PROVIDER_SHIELD_SPEED_RESEARCH_MAPPING = {}
 
-for i in ipairs(CONSTANTS.SHIELD_SPEED_RESEARCH) do
-	CONSTANTS.TECH_REBUILD_TRIGGERS['shield-generators-provider-shield-speed-' .. i] = true
+for i, data in ipairs(CONSTANTS.SHIELD_SPEED_RESEARCH) do
+	CONSTANTS.PROVIDER_SHIELD_SPEED_RESEARCH_MAPPING['shield-generators-provider-shield-speed-' .. i] = data[1]
 end
 
-for i in ipairs(CONSTANTS.TURRET_SHIELD_SPEED_RESEARCH) do
-	CONSTANTS.TECH_REBUILD_TRIGGERS['shield-generators-turret-shield-speed-' .. i] = true
+for i, data in ipairs(CONSTANTS.TURRET_SHIELD_SPEED_RESEARCH) do
+	CONSTANTS.TURRET_SHIELD_SPEED_RESEARCH_MAPPING['shield-generators-turret-shield-speed-' .. i] = data[1]
 end
-
-CONSTANTS.SENTRY_REBUILD_TRIGGERS = {}
 
 for i in ipairs(CONSTANTS.TURRET_SHIELD_INPUT_RESEARCH) do
-	CONSTANTS.SENTRY_REBUILD_TRIGGERS['shield-generators-turret-shield-input-' .. i] = true
+	CONSTANTS.TURRET_SHIELD_INPUT_RESEARCH_MAPPING['shield-generators-turret-shield-input-' .. i] = true
 end
 
-for i in ipairs(CONSTANTS.TURRET_SHIELD_CAPACITY_RESEARCH) do
-	CONSTANTS.SENTRY_REBUILD_TRIGGERS['shield-generators-turret-shield-capacity-' .. i] = true
+for i, data in ipairs(CONSTANTS.TURRET_SHIELD_CAPACITY_RESEARCH) do
+	CONSTANTS.TURRET_SHIELD_CAPACITY_RESEARCH_MAPPING['shield-generators-turret-shield-capacity-' .. i] = data[1]
 end
 
 -- lookup hash table

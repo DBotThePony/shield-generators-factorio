@@ -18,19 +18,20 @@
 -- OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 -- DEALINGS IN THE SOFTWARE.
 
+_G.api = {}
+
 require('__shield-generators__/constants')
 
 require('__shield-generators__/src/runtime/hook')
+require('__shield-generators__/src/runtime/modifier_list')
 require('__shield-generators__/src/runtime/visual_functions')
 require('__shield-generators__/src/runtime/runtime_utils')
+require('__shield-generators__/src/runtime/api')
 
 -- derative globals
 _G.shield_generators_bound = {}
 _G.shield_generators_dirty = {}
 _G.shields_dirty = {}
-
--- joules per hitpoint
-_G.CONSUMPTION_PER_HITPOINT = settings.startup['shield-generators-joules-per-point'].value
 
 require('__shield-generators__/src/runtime/shields_provider')
 require('__shield-generators__/src/runtime/shields_self')

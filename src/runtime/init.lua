@@ -5,6 +5,7 @@ local migration_names = {
 	'2025_03_31-initial',
 	'',
 	'2025_05_08-simplify_provider_struct',
+	'2026_11_24-api',
 }
 
 local migrations = require('__migratus-orchestrus__/init.lua')()
@@ -40,4 +41,5 @@ script.on_configuration_changed(function()
 	end
 
 	migrations.on_configuration_changed()
+	call_on_config_changed()
 end)

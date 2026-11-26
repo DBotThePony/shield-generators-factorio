@@ -22,7 +22,7 @@ data:extend({
 	{
 		type = 'int-setting',
 		name = 'shield-generators-joules-per-point',
-		setting_type = 'startup',
+		setting_type = 'runtime-global',
 		default_value = 20000,
 		minimum_value = 1,
 		order = 'a',
@@ -48,6 +48,15 @@ data:extend({
 
 	{
 		type = 'double-setting',
+		name = 'shield-generators-self-multiplier',
+		setting_type = 'runtime-global',
+		default_value = 100.0,
+		minimum_value = 1.0,
+		order = 'aac',
+	},
+
+	{
+		type = 'double-setting',
 		name = 'shield-generators-hitpoints-base-rate-turret',
 		setting_type = 'runtime-global',
 		default_value = 10,
@@ -67,7 +76,7 @@ data:extend({
 	{
 		type = 'int-setting',
 		name = 'shield-generators-turret-charge-base-capacity',
-		setting_type = 'startup',
+		setting_type = 'runtime-global',
 		default_value = 400,
 		minimum_value = 1,
 		order = 'ac',

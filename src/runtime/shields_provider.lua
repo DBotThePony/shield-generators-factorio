@@ -3,12 +3,13 @@
 local shield_generators_bound = shield_generators_bound
 local shield_generators_dirty = shield_generators_dirty
 
+local api = api
+
 -- storage
 local shield_generators
 local shields
 
 -- cache
-local speed_cache
 local SEARCH_RANGE
 _G.RANGE_DEF = {}
 local RANGE_DEF = RANGE_DEF
@@ -21,7 +22,7 @@ local table_insert = table.insert
 local disttosqr = util.disttosqr
 local distance = util.distance
 
-local CONSUMPTION_PER_HITPOINT = CONSUMPTION_PER_HITPOINT
+local CONSUMPTION_PER_HITPOINT
 local CONSTANTS = CONSTANTS
 
 local VISUAL_DAMAGE_BAR_SHRINK_SPEED = CONSTANTS.VISUAL_DAMAGE_BAR_SHRINK_SPEED
@@ -48,20 +49,8 @@ on_setup_globals(function()
 		end
 	end
 
-	reload_shield_provider_config_values()
+	CONSUMPTION_PER_HITPOINT = settings.global['shield-generators-joules-per-point'].value
 end)
-
-function rebuild_shield_provider_speed_cache()
-	if not game then return end
-
-	speed_cache = {}
-
-	local provider = settings.global['shield-generators-hitpoints-base-rate-provider'].value / 60
-
-	for forcename, force in pairs(game.forces) do
-		speed_cache[forcename] = util.recovery_speed_modifier(force.technologies) * provider
-	end
-end
 
 RANGE_DEF['shield-generators-generator'] = settings.startup['shield-generators-provider-range-basic'].value
 RANGE_DEF['shield-generators-generator-advanced'] = settings.startup['shield-generators-provider-range-advanced'].value
@@ -75,74 +64,48 @@ SEARCH_RANGE = math.max(
 	RANGE_DEF['shield-generators-generator-ultimate']
 )
 
-function reload_shield_provider_config_values()
-	if storage['shield-generators-provider-capacity'] ~= settings.global['shield-generators-provider-capacity'].value and game then
-		local value = settings.global['shield-generators-provider-capacity'].value
-		storage['shield-generators-provider-capacity'] = value
-
-		for _, data in pairs(shield_generators) do
-			if data.unit.valid and data.unit.prototype.electric_energy_source_prototype then
-				data.unit.electric_buffer_size = data.unit.prototype.electric_energy_source_prototype.buffer_capacity * value
-				data.max_energy = data.unit.electric_buffer_size
-			end
-		end
-	end
-
-	rebuild_shield_provider_speed_cache()
-end
-
-script_hook({
-	defines.events.on_force_created,
-	defines.events.on_forces_merged,
-	defines.events.on_force_reset,
-	defines.events.on_force_friends_changed,
-}, rebuild_shield_provider_speed_cache)
-
 script_hook(defines.events.on_runtime_mod_setting_changed, function(event)
-	if event.setting == 'shield-generators-multiplier' then
-		refresh_provider_shields_max_health(nil, event.tick)
+	if event.setting == 'shield-generators-joules-per-point' then
+		CONSUMPTION_PER_HITPOINT = settings.global['shield-generators-joules-per-point'].value
 	end
-
-	reload_shield_provider_config_values()
 end)
 
-function refresh_provider_shields_max_health(force, tick)
+function refresh_provider_shields_max_health(force)
+	assert(force, 'force not provided')
+	local tick = assert(game.tick)
 	local toRemove = {}
+	local mult = api.provider_shield_max_health(force)
 
-	-- this way because i plan expanding it (adding more HP techs)
-	if force ~= nil then
-		local mult = util.max_capacity_modifier(force.technologies)
-
-		for unumber, data in pairs(shield_generators) do
-			if not data.unit.valid then
-				table_insert(toRemove, unumber)
-			elseif data.unit.force == force then
-				for _, child in pairs(data.tracked) do
-					child.max_health = child.unit.max_health * mult
-					child.shield_health = math_min(child.max_health, child.shield_health)
-				end
-
-				rebuild_shield_provider_dirty_lists(data, tick)
+	for unumber, data in pairs(shield_generators) do
+		if not data.unit.valid then
+			table_insert(toRemove, unumber)
+		elseif data.unit.force == force then
+			for _, child in pairs(data.tracked) do
+				child.max_health = child.unit.max_health * mult
+				child.shield_health = math_min(child.max_health, child.shield_health)
 			end
+
+			rebuild_shield_provider_dirty_lists(data, tick)
 		end
-	else
-		local mults = {}
+	end
 
-		for name, force in pairs(game.forces) do
-			mults[name] = util.max_capacity_modifier(force.technologies)
-		end
+	for _, id in ipairs(toRemove) do
+		on_destroyed(id, tick)
+	end
+end
 
-		for unumber, data in pairs(shield_generators) do
-			if not data.unit.valid then
-				table_insert(toRemove, unumber)
-			else
-				for _, child in pairs(data.tracked) do
-					child.max_health = child.unit.max_health * mults[data.unit.force.name]
-					child.shield_health = math_min(child.max_health, child.shield_health)
-				end
+function refresh_provider_shields_energy_capacity(force)
+	assert(force, 'force not provided')
+	local tick = assert(game.tick)
+	local toRemove = {}
+	local mult = api.provider_shield_energy_capacity(force)
 
-				rebuild_shield_provider_dirty_lists(data, tick)
-			end
+	for _, data in pairs(shield_generators) do
+		if not data.unit.valid then
+			table_insert(toRemove, unumber)
+		elseif data.unit.force == force and data.unit.prototype.electric_energy_source_prototype then
+			data.unit.electric_buffer_size = data.unit.prototype.electric_energy_source_prototype.buffer_capacity * mult
+			data.max_energy = data.unit.electric_buffer_size
 		end
 	end
 
@@ -287,13 +250,45 @@ end
 
 script_hook(defines.events.on_research_finished, function(event)
 	if event.research.name == 'shield-generators-superconducting-shields' then
-		refresh_provider_shields_max_health(event.research.force, event.tick)
+		api.provider_shield_energy_capacity_add_base_multiplication(
+			event.research.force,
+			'shield-generators-superconducting-shields',
+			CONSTANTS.SUPERCONDUCTING_PERCENT
+		)
+	end
+
+	if CONSTANTS.PROVIDER_SHIELD_SPEED_RESEARCH_MAPPING[event.research.name] then
+		api.provider_shield_hitpoints_per_tick_add_base_multiplication(
+			event.research.force,
+			event.research.name,
+			CONSTANTS.PROVIDER_SHIELD_SPEED_RESEARCH_MAPPING[event.research.name] / 100
+		)
 	end
 end)
 
 script_hook(defines.events.on_research_reversed, function(event)
 	if event.research.name == 'shield-generators-superconducting-shields' then
-		refresh_provider_shields_max_health(event.research.force, event.tick)
+		api.provider_shield_energy_capacity_remove_base_multiplication(
+			event.research.force,
+			'shield-generators-superconducting-shields'
+		)
+	end
+
+	if CONSTANTS.PROVIDER_SHIELD_SPEED_RESEARCH_MAPPING[event.research.name] then
+		api.provider_shield_hitpoints_per_tick_remove_base_multiplication(
+			event.research.force,
+			event.research.name
+		)
+	end
+end)
+
+on_config_changed(function()
+	for _, force in pairs(game.forces) do
+		api.provider_shield_energy_capacity_update_base_multiplication(
+			force,
+			'shield-generators-superconducting-shields',
+			CONSTANTS.SUPERCONDUCTING_PERCENT
+		)
 	end
 end)
 
@@ -316,7 +311,7 @@ function bind_shield(entity, shield_provider, tick)
 	-- create tracked data for shield state
 	local tracked_data = {
 		health = entity.health,
-		max_health = entity.max_health * util.max_capacity_modifier(shield_provider.unit.force.technologies),
+		max_health = entity.max_health * api.provider_shield_energy_capacity(shield_provider.unit.force),
 		unit = entity,
 		shield_health = 0, -- how much hitpoints this shield has
 		shield_health_last = 0,
@@ -493,10 +488,6 @@ local function tick_visuals(tick, tracked_data)
 end
 
 function tick_shield_providers(tick, delay, max_time, max_speed)
-	if not speed_cache then
-		rebuild_shield_provider_speed_cache()
-	end
-
 	local stopTicking = {}
 
 	-- iterate dirty shield providers
@@ -516,7 +507,7 @@ function tick_shield_providers(tick, delay, max_time, max_speed)
 			local run_dirty = false
 
 			local count = data.tracked_dirty_num
-			local health_per_tick = speed_cache[data.unit.force.name] * 4
+			local health_per_tick = api.provider_shield_speed(data.unit.force)
 			local mult = 1
 
 			-- first 1.5 seconds - base recharge rate

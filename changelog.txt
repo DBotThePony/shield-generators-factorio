@@ -1,4 +1,79 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.0
+Date: 2026-11-24
+  API:
+    - External Lua API interface (either through LuaRemote or convenient Lua file you can cross-include in your mod), allowing other mods to drive Shield Generators behavior
+    - Added shield_generators.enable_self_shields(force: LuaForce, label: string): boolean
+    - Added shield_generators.disable_self_shields(force: LuaForce, label: string): boolean
+    - Added shield_generators.switch_self_shields(force: LuaForce, label: string, is_enabled: boolean)
+    - Added shield_generators.self_shield_labels(force: LuaForce): string[]
+    - Added shield_generators.self_shield_hitpoints_per_tick(force: LuaForce): number
+    - Added shield_generators.self_shield_max_health(force: LuaForce): number
+    - Added shield_generators.provider_shield_speed(force: LuaForce): number
+    - Added shield_generators.provider_shield_max_health(force: LuaForce): number
+    - Added shield_generators.self_shield_hitpoints_per_tick_add_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_hitpoints_per_tick_add_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_hitpoints_per_tick_add_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_hitpoints_per_tick_update_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_hitpoints_per_tick_update_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_hitpoints_per_tick_update_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_hitpoints_per_tick_remove_base_addition(force: LuaForce, label: string): boolean
+    - Added shield_generators.self_shield_hitpoints_per_tick_remove_base_multiplication(force: LuaForce, label: string): boolean
+    - Added shield_generators.self_shield_hitpoints_per_tick_remove_total_multiplication(force: LuaForce, label: string): boolean
+    - Added shield_generators.self_shield_max_health_add_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_max_health_add_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_max_health_add_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_max_health_update_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_max_health_update_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_max_health_update_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_max_health_remove_base_addition(force: LuaForce, label: string): boolean
+    - Added shield_generators.self_shield_max_health_remove_base_multiplication(force: LuaForce, label: string): boolean
+    - Added shield_generators.self_shield_max_health_remove_total_multiplication(force: LuaForce, label: string): boolean
+    - Added shield_generators.self_shield_energy_capacity_add_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_energy_capacity_add_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_energy_capacity_add_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_energy_capacity_update_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_energy_capacity_update_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_energy_capacity_update_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.self_shield_energy_capacity_remove_base_addition(force: LuaForce, label: string): boolean
+    - Added shield_generators.self_shield_energy_capacity_remove_base_multiplication(force: LuaForce, label: string): boolean
+    - Added shield_generators.self_shield_energy_capacity_remove_total_multiplication(force: LuaForce, label: string): boolean
+    - Added shield_generators.provider_shield_hitpoints_per_tick_add_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_hitpoints_per_tick_add_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_hitpoints_per_tick_add_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_hitpoints_per_tick_update_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_hitpoints_per_tick_update_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_hitpoints_per_tick_update_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_hitpoints_per_tick_remove_base_addition(force: LuaForce, label: string): boolean
+    - Added shield_generators.provider_shield_hitpoints_per_tick_remove_base_multiplication(force: LuaForce, label: string): boolean
+    - Added shield_generators.provider_shield_hitpoints_per_tick_remove_total_multiplication(force: LuaForce, label: string): boolean
+    - Added shield_generators.provider_shield_max_health_add_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_max_health_add_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_max_health_add_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_max_health_update_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_max_health_update_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_max_health_update_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_max_health_remove_base_addition(force: LuaForce, label: string): boolean
+    - Added shield_generators.provider_shield_max_health_remove_base_multiplication(force: LuaForce, label: string): boolean
+    - Added shield_generators.provider_shield_max_health_remove_total_multiplication(force: LuaForce, label: string): boolean
+    - Added shield_generators.provider_shield_energy_capacity_add_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_energy_capacity_add_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_energy_capacity_add_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_energy_capacity_update_base_addition(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_energy_capacity_update_base_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_energy_capacity_update_total_multiplication(force: LuaForce, label: string, value: number): boolean
+    - Added shield_generators.provider_shield_energy_capacity_remove_base_addition(force: LuaForce, label: string): boolean
+    - Added shield_generators.provider_shield_energy_capacity_remove_base_multiplication(force: LuaForce, label: string): boolean
+    - Added shield_generators.provider_shield_energy_capacity_remove_total_multiplication(force: LuaForce, label: string): boolean
+  Changes:
+    - Config multipliers for base shield health are now separate for turrets and providers (default values remain at 100% for both)
+    - Energy per hitpoint is now configurable at runtime
+    - Base turret shield energy capacity is now configurable at runtime
+    - Shield Providers are no longer buffed internally by factor of 4, effectively nerfing it on default settings
+  Fixes:
+    - Fix base battery capacity setting of turret shield generators not doing anything
+    - Fix turret shields "fast recharge" delay being hardcoded as 90 ticks in "if" condition, instead of value declared in mod settings
+---------------------------------------------------------------------------------------------------
 Version: 0.7.0
 Date: 2026-06-30
   Features:

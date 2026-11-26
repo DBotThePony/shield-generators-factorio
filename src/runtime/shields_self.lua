@@ -1,4 +1,6 @@
 
+local api = api
+
 -- derative
 local shields_dirty = {}
 local shield_generators_bound = shield_generators_bound
@@ -7,15 +9,12 @@ local shield_generators_bound = shield_generators_bound
 local shields
 local lazy_unconnected_self_iter
 
--- cahce
-local turret_speed_cache
-
 -- imports
 local math_min = math.min
 local math_max = math.max
 local util = util
 
-local CONSUMPTION_PER_HITPOINT = CONSUMPTION_PER_HITPOINT
+local CONSUMPTION_PER_HITPOINT
 local CONSTANTS = CONSTANTS
 
 on_init_globals(function()
@@ -38,29 +37,13 @@ on_setup_globals(function()
 			nextindex = nextindex + 1
 		end
 	end
+
+	CONSUMPTION_PER_HITPOINT = settings.global['shield-generators-joules-per-point'].value
 end)
 
 function should_self_shield_tick(data)
 	return data.dirty or data.shield_health < data.max_health or data.shield.valid and data.shield.energy < data.max_energy
 end
-
-function rebuild_turret_shield_speed_cache()
-	if not game then return end
-	turret_speed_cache = {}
-
-	local turret = settings.global['shield-generators-hitpoints-base-rate-turret'].value / 60
-
-	for forcename, force in pairs(game.forces) do
-		turret_speed_cache[forcename] = util.turret_recovery_speed_modifier(force.technologies) * turret
-	end
-end
-
-script_hook({
-	defines.events.on_force_created,
-	defines.events.on_forces_merged,
-	defines.events.on_force_reset,
-	defines.events.on_force_friends_changed,
-}, rebuild_turret_shield_speed_cache)
 
 local selfMap
 
@@ -79,12 +62,9 @@ function shield_to_self_map()
 end
 
 script_hook(defines.events.on_runtime_mod_setting_changed, function(event)
-	if event.setting == 'shield-generators-hitpoints-base-rate-turret' then
-		rebuild_turret_shield_speed_cache()
-	end
-
-	if event.setting == 'shield-generators-multiplier' then
-		refresh_self_shields_max_health(nil, event.tick)
+	if event.setting == 'shield-generators-joules-per-point' then
+		CONSUMPTION_PER_HITPOINT = settings.global['shield-generators-joules-per-point'].value
+		refresh_self_shields()
 	end
 
 	if storage.keep_interfaces ~= settings.global['shield-generators-keep-interfaces'].value then
@@ -116,7 +96,7 @@ script_hook(defines.events.on_runtime_mod_setting_changed, function(event)
 					data.shield.destructible = false
 					data.shield.minable_flag = false
 					data.shield.rotatable = false
-					data.shield.electric_buffer_size = data.shield.electric_buffer_size * util.turret_capacity_modifier(entity.force.technologies)
+					data.shield.electric_buffer_size = api.self_shield_energy_capacity(entity.force) * CONSUMPTION_PER_HITPOINT
 					data.max_energy = data.shield.electric_buffer_size - 1
 
 					if data.shield_energy then
@@ -161,34 +141,13 @@ script_hook(defines.events.on_runtime_mod_setting_changed, function(event)
 	end
 end)
 
-function refresh_self_shields_max_health(force, tick)
-	local nextDirtyIndex = #shields_dirty + 1
+function refresh_self_shield_health(force, multiplier)
+	local tick = assert(game.tick)
 
-	if force == nil then
-		local mults = {}
-
-		for name, force in pairs(game.forces) do
-			mults[name] = util.max_capacity_modifier_self(force.technologies)
-		end
-
-		for _, data in pairs(shields) do
+	for _, data in pairs(shields) do
+		if data.unit.force == force then
 			local old = data.max_health
-			data.max_health = data.unit.max_health * mults[data.unit.force.name]
-			data.shield_health = math_min(data.shield_health, data.max_health)
-
-			if old < data.max_health and not data.dirty then
-				data.dirty = true
-				shields_dirty[nextDirtyIndex] = data
-				show_self_shield_bars(data)
-				nextDirtyIndex = nextDirtyIndex + 1
-			end
-		end
-	else
-		local mult = util.max_capacity_modifier_self(force.technologies)
-
-		for _, data in pairs(shields) do
-			local old = data.max_health
-			data.max_health = data.unit.max_health * mult
+			data.max_health = data.unit.max_health * multiplier
 			data.shield_health = math_min(data.shield_health, data.max_health)
 
 			if old < data.max_health and not data.dirty then
@@ -216,7 +175,7 @@ function create_self_shield(entity, tick)
 			force = entity.force,
 		}),
 
-		max_health = entity.max_health * util.max_capacity_modifier_self(entity.force.technologies),
+		max_health = entity.max_health * api.self_shield_max_health(entity.force),
 		shield_health = 0,
 		shield_health_last = 0,
 		shield_health_last_t = 0,
@@ -239,7 +198,7 @@ function create_self_shield(entity, tick)
 	tracked_data.shield.destructible = false
 	tracked_data.shield.minable_flag = false
 	tracked_data.shield.rotatable = false
-	tracked_data.shield.electric_buffer_size = tracked_data.shield.electric_buffer_size * util.turret_capacity_modifier(entity.force.technologies)
+	tracked_data.shield.electric_buffer_size = api.self_shield_energy_capacity(entity.force) * CONSUMPTION_PER_HITPOINT
 	tracked_data.max_energy = tracked_data.shield.electric_buffer_size - 1
 
 	shields[index] = tracked_data
@@ -291,7 +250,7 @@ function begin_ticking_self_shield(shield)
 		shield.shield.destructible = false
 		shield.shield.minable_flag = false
 		shield.shield.rotatable = false
-		shield.shield.electric_buffer_size = shield.shield.electric_buffer_size * util.turret_capacity_modifier(entity.force.technologies)
+		shield.shield.electric_buffer_size = api.self_shield_energy_capacity(entity.force) * CONSUMPTION_PER_HITPOINT
 		shield.max_energy = shield.shield.electric_buffer_size - 1
 
 		if shield.shield_energy then
@@ -304,9 +263,17 @@ function begin_ticking_self_shield(shield)
 	show_self_shield_bars(shield)
 end
 
-function refresh_turret_shields(force)
+function refresh_self_shields(force)
+	if force == nil then
+		for _, force in pairs(game.forces) do
+			refresh_self_shields(force)
+		end
+
+		return
+	end
+
 	local classname = util.turret_interface_name(force.technologies)
-	local modif = util.turret_capacity_modifier(force.technologies)
+	local energy_capacity = api.self_shield_energy_capacity(force) * CONSUMPTION_PER_HITPOINT
 
 	local nextindex = #shields_dirty + 1
 
@@ -343,7 +310,7 @@ function refresh_turret_shields(force)
 			shield.destructible = false
 			shield.minable_flag = false
 			shield.rotatable = false
-			shield.electric_buffer_size = shield.electric_buffer_size * modif
+			shield.electric_buffer_size = energy_capacity
 			tracked_data.max_energy = shield.electric_buffer_size - 1
 
 			if tracked_data.disabled then
@@ -359,24 +326,20 @@ function refresh_turret_shields(force)
 				nextindex = nextindex + 1
 			end
 		else
-			local iface = tracked_data.shield.prototype.electric_energy_source_prototype
+			local shield = tracked_data.shield
 
-			if iface then
-				local shield = tracked_data.shield
+			shield.electric_buffer_size = energy_capacity
+			tracked_data.max_energy = shield.electric_buffer_size - 1
 
-				shield.electric_buffer_size = iface.buffer_capacity * modif
-				tracked_data.max_energy = shield.electric_buffer_size - 1
+			if tracked_data.disabled then
+				shield.electric_buffer_size = 0
+			end
 
-				if tracked_data.disabled then
-					shield.electric_buffer_size = 0
-				end
-
-				if not tracked_data.dirty then
-					tracked_data.dirty = true
-					show_self_shield_bars(tracked_data)
-					shields_dirty[nextindex] = tracked_data
-					nextindex = nextindex + 1
-				end
+			if not tracked_data.dirty then
+				tracked_data.dirty = true
+				show_self_shield_bars(tracked_data)
+				shields_dirty[nextindex] = tracked_data
+				nextindex = nextindex + 1
 			end
 		end
 
@@ -528,49 +491,37 @@ end)
 -- RESEARCH
 script_hook(defines.events.on_research_finished, function(event)
 	if event.research.name == 'shield-generators-turret-shields-basics' then
-		for name, surface in pairs(game.surfaces) do
-			local found = surface.find_entities_filtered({
-				force = event.research.force,
-				type = CONSTANTS._allowed_types_self,
-			})
-
-			for i, ent in ipairs(found) do
-				create_self_shield(ent, event.tick)
-			end
-		end
+		api.enable_self_shields(event.research.force, 'shield-generators')
 	end
 
-	if CONSTANTS.SENTRY_REBUILD_TRIGGERS[event.research.name] then
-		refresh_turret_shields(event.research.force)
+	if CONSTANTS.TURRET_SHIELD_INPUT_RESEARCH_MAPPING[event.research.name] then
+		refresh_self_shields(event.research.force)
 	end
 
-	if CONSTANTS.TECH_REBUILD_TRIGGERS[event.research.name] then
-		rebuild_turret_shield_speed_cache()
+	if CONSTANTS.TURRET_SHIELD_CAPACITY_RESEARCH_MAPPING[event.research.name] then
+		api.self_shield_energy_capacity_add_base_multiplication(event.research.force, event.research.name, CONSTANTS.TURRET_SHIELD_CAPACITY_RESEARCH_MAPPING[event.research.name] / 100)
+	end
+
+	if CONSTANTS.TURRET_SHIELD_SPEED_RESEARCH_MAPPING[event.research.name] then
+		api.self_shield_hitpoints_per_tick_add_base_multiplication(event.research.force, event.research.name, CONSTANTS.TURRET_SHIELD_SPEED_RESEARCH_MAPPING[event.research.name] / 100)
 	end
 end)
 
 script_hook(defines.events.on_research_reversed, function(event)
 	if event.research.name == 'shield-generators-turret-shields-basics' then
-		for name, surface in pairs(game.surfaces) do
-			local found = surface.find_entities_filtered({
-				force = event.research.force,
-				type = CONSTANTS._allowed_types_self,
-			})
-
-			local tick = event.tick
-
-			for i, ent in ipairs(found) do
-				destroy_shield(ent.unit_number, tick)
-			end
-		end
+		api.disable_self_shields(event.research.force, 'shield-generators')
 	end
 
-	if CONSTANTS.SENTRY_REBUILD_TRIGGERS[event.research.name] then
-		refresh_turret_shields(event.research.force)
+	if CONSTANTS.TURRET_SHIELD_INPUT_RESEARCH_MAPPING[event.research.name] then
+		refresh_self_shields(event.research.force)
 	end
 
-	if CONSTANTS.TECH_REBUILD_TRIGGERS[event.research.name] then
-		rebuild_turret_shield_speed_cache()
+	if CONSTANTS.TURRET_SHIELD_CAPACITY_RESEARCH_MAPPING[event.research.name] then
+		api.self_shield_energy_capacity_remove_base_multiplication(event.research.force, event.research.name)
+	end
+
+	if CONSTANTS.TURRET_SHIELD_SPEED_RESEARCH_MAPPING[event.research.name] then
+		api.self_shield_hitpoints_per_tick_remove_base_multiplication(event.research.force, event.research.name)
 	end
 end)
 
@@ -585,10 +536,6 @@ function tick_self_shields(tick, delay, max_time, max_speed)
 	-- since inside on_load LuaEntities are invalid
 	-- we have to do this on next game tick
 	local shield_to_self_map = shield_to_self_map()
-
-	if not turret_speed_cache then
-		rebuild_turret_shield_speed_cache()
-	end
 
 	do
 		local _value
@@ -655,7 +602,7 @@ function tick_self_shields(tick, delay, max_time, max_speed)
 						mult = lerp((tick - tracked_data.last_damage - delay) / max_time, 1, max_speed)
 					end
 
-					local delta = math_min(energy / CONSUMPTION_PER_HITPOINT, turret_speed_cache[tracked_data.shield.force.name] * mult, tracked_data.max_health - tracked_data.shield_health)
+					local delta = math_min(energy / CONSUMPTION_PER_HITPOINT, api.self_shield_hitpoints_per_tick(tracked_data.shield.force) * mult, tracked_data.max_health - tracked_data.shield_health)
 					tracked_data.shield_health = tracked_data.shield_health + delta
 					energy = energy - delta * CONSUMPTION_PER_HITPOINT
 

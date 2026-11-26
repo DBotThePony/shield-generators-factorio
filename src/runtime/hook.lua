@@ -104,6 +104,7 @@ end
 do
 	local globalSetupFuncs = {}
 	local globalInitFuncs = {}
+	local globalConfigChangeFuncs = {}
 
 	function on_setup_globals(fn)
 		assert(type(fn) == 'function', 'provided argument was not a function (' .. type(fn) .. ')')
@@ -115,16 +116,33 @@ do
 		table.insert(globalInitFuncs, fn)
 	end
 
+	function on_config_changed(fn)
+		assert(type(fn) == 'function', 'provided argument was not a function (' .. type(fn) .. ')')
+		table.insert(globalConfigChangeFuncs, fn)
+	end
+
 	function setup_globals()
 		for _, fn in ipairs(globalSetupFuncs) do
 			fn()
 		end
+
+		globalSetupFuncs = nil
 	end
 
 	function init_globals()
 		for _, fn in ipairs(globalInitFuncs) do
 			fn()
 		end
+
+		globalInitFuncs = nil
+	end
+
+	function call_on_config_changed()
+		for _, fn in ipairs(globalConfigChangeFuncs) do
+			fn()
+		end
+
+		globalConfigChangeFuncs = nil
 	end
 end
 

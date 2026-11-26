@@ -28,19 +28,6 @@ function util.determineDimensions(entity)
 	return width, height
 end
 
-function util.turret_capacity_modifier(technologies)
-	local modifier = 1
-	local count = #values.TURRET_SHIELD_CAPACITY_RESEARCH
-
-	for i = 1, count do
-		if technologies['shield-generators-turret-shield-capacity-' .. i].researched then
-			modifier = modifier + values.TURRET_SHIELD_CAPACITY_RESEARCH[i][1] / 100
-		end
-	end
-
-	return modifier
-end
-
 function util.turret_interface_name(technologies)
 	local name = 'shield-generators-interface-0'
 
@@ -53,44 +40,6 @@ function util.turret_interface_name(technologies)
 	end
 
 	return name
-end
-
-function util.turret_recovery_speed_modifier(technologies)
-	local modifier = 1
-
-	for i = 1, #values.TURRET_SHIELD_SPEED_RESEARCH do
-		if technologies['shield-generators-turret-shield-speed-' .. i].researched then
-			modifier = modifier + values.TURRET_SHIELD_SPEED_RESEARCH[i][1] / 100
-		end
-	end
-
-	return modifier
-end
-
-function util.recovery_speed_modifier(technologies)
-	local modifier = 1
-
-	for i = 1, #values.SHIELD_SPEED_RESEARCH do
-		if technologies['shield-generators-provider-shield-speed-' .. i].researched then
-			modifier = modifier + values.SHIELD_SPEED_RESEARCH[i][1] / 100
-		end
-	end
-
-	return modifier
-end
-
-function util.max_capacity_modifier(technologies)
-	local modifier = settings.global['shield-generators-multiplier'].value / 100.0
-
-	if technologies['shield-generators-superconducting-shields'].researched then
-		modifier = modifier + values.SUPERCONDUCTING_PERCENT / 100
-	end
-
-	return modifier
-end
-
-function util.max_capacity_modifier_self(technologies)
-	return settings.global['shield-generators-multiplier'].value / 100.0
 end
 
 function util.starts_with(a, b)

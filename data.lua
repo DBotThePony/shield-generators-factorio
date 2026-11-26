@@ -19,7 +19,7 @@
 -- DEALINGS IN THE SOFTWARE.
 
 local beacon = data.raw.beacon.beacon
-local values = require('__shield-generators__/values')
+local values = require('__shield-generators__/constants')
 local icons = '__shield-generators__/graphics/icons/'
 local tech = '__shield-generators__/graphics/technology/'
 local entity = '__shield-generators__/graphics/entity/'
@@ -537,7 +537,7 @@ local prototypes = {
 		effects = {
 			{
 				type = 'nothing',
-				effect_description = {'effect-name.shield-generators-shields-health', tostring(values.SUPERCONDUCTING_PERCENT)}
+				effect_description = {'effect-name.shield-generators-shields-health', tostring(values.SUPERCONDUCTING_PERCENT * 100)}
 			}
 		},
 
@@ -659,7 +659,7 @@ do
 
 		energy_source = {
 			type = 'electric',
-			buffer_capacity = '8MJ',
+			buffer_capacity = '1J',
 			usage_priority = 'secondary-input',
 			input_flow_limit = '600kW',
 			output_flow_limit = '0W',
