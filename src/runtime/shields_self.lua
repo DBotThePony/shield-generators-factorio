@@ -394,7 +394,7 @@ end)
 -- CLONING
 local iface_name_length = #'shield-generators-interface'
 
-local function destroy_shield(index, tick)
+function destroy_shield(index, tick)
 	-- entity with internal shield destroyed
 	if shields[index] then
 		local tracked_data = shields[index]

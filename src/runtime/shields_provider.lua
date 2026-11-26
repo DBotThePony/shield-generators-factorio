@@ -507,7 +507,7 @@ function tick_shield_providers(tick, delay, max_time, max_speed)
 			local run_dirty = false
 
 			local count = data.tracked_dirty_num
-			local health_per_tick = api.provider_shield_speed(data.unit.force)
+			local health_per_tick = api.provider_shield_hitpoints_per_tick(data.unit.force)
 			local mult = 1
 
 			-- first 1.5 seconds - base recharge rate

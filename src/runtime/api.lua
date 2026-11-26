@@ -188,7 +188,7 @@ end)
 
 -- returns: whenever force got self shields (false means force already had self shields available)
 function api.enable_self_shields(force, label)
-	if tupe(label) ~= 'string' then
+	if type(label) ~= 'string' then
 		error('Label should be a string, ' .. type(label) .. ' given')
 	end
 
@@ -205,15 +205,17 @@ function api.enable_self_shields(force, label)
 		force_data[label] = true
 
 		if first then
-			local found = surface.find_entities_filtered({
-				force = force,
-				type = CONSTANTS._allowed_types_self,
-			})
+			for _, surface in pairs(game.surfaces) do
+				local found = surface.find_entities_filtered({
+					force = force,
+					type = CONSTANTS._allowed_types_self,
+				})
 
-			local tick = assert(game.tick)
+				local tick = assert(game.tick)
 
-			for i, ent in ipairs(found) do
-				create_self_shield(ent, tick)
+				for i, ent in ipairs(found) do
+					create_self_shield(ent, tick)
+				end
 			end
 		end
 	end
@@ -224,7 +226,7 @@ end
 -- returns: whenever force have lost self shields
 -- (false means force continues to have self shields available due to other label still present)
 function api.disable_self_shields(force, label)
-	if tupe(label) ~= 'string' then
+	if type(label) ~= 'string' then
 		error('Label should be a string, ' .. type(label) .. ' given')
 	end
 
@@ -240,7 +242,7 @@ function api.disable_self_shields(force, label)
 		if next(force_data) == nil then
 			self_shield_forces[force.name] = nil
 
-			for name, surface in pairs(game.surfaces) do
+			for _, surface in pairs(game.surfaces) do
 				local found = surface.find_entities_filtered({
 					force = force,
 					type = CONSTANTS._allowed_types_self,
