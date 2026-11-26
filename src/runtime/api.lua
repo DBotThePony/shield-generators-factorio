@@ -44,13 +44,11 @@ on_setup_globals(function()
 	end
 
 	for force, modifiers in pairs(self_shield_max_health) do
-		local force = assert(game.forces[force], 'force ' .. force .. ' is missing, and was not cleaned up during script.on_configuration_changed or on_force_merging')
-		modifier_list.reattach(modifiers, function(new_value) refresh_self_shield_health(force, new_value) end)
+		modifier_list.reattach(modifiers, function(new_value) refresh_self_shield_health(game.forces[force], new_value) end)
 	end
 
 	for force, modifiers in pairs(self_shield_energy_capacity) do
-		local force = assert(game.forces[force], 'force ' .. force .. ' is missing, and was not cleaned up during script.on_configuration_changed or on_force_merging')
-		modifier_list.reattach(modifiers):listen(function(new_value) refresh_self_shields(force) end)
+		modifier_list.reattach(modifiers):listen(function(new_value) refresh_self_shields(game.forces[force]) end)
 	end
 
 	for _, modifiers in pairs(provider_shield_hitpoints_per_tick) do
@@ -58,13 +56,11 @@ on_setup_globals(function()
 	end
 
 	for force, modifiers in pairs(provider_shield_max_health) do
-		local force = assert(game.forces[force], 'force ' .. force .. ' is missing, and was not cleaned up during script.on_configuration_changed or on_force_merging')
-		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_max_health(force) end)
+		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_max_health(game.forces[force]) end)
 	end
 
 	for force, modifiers in pairs(provider_shield_energy_capacity) do
-		local force = assert(game.forces[force], 'force ' .. force .. ' is missing, and was not cleaned up during script.on_configuration_changed or on_force_merging')
-		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_energy_capacity(force) end)
+		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_energy_capacity(game.forces[force]) end)
 	end
 
 	self_hitpoints_per_tick = settings.global['shield-generators-hitpoints-base-rate-turret'].value / 60
