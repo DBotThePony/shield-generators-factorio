@@ -44,11 +44,13 @@ on_setup_globals(function()
 	end
 
 	for force, modifiers in pairs(self_shield_max_health) do
-		modifier_list.reattach(modifiers, function(new_value) refresh_self_shield_health(game.forces[force], new_value) end)
+		local force = assert(game.forces[force], 'force ' .. force .. ' is missing, and was not cleaned up during script.on_configuration_changed or on_force_merging')
+		modifier_list.reattach(modifiers, function(new_value) refresh_self_shield_health(force, new_value) end)
 	end
 
 	for force, modifiers in pairs(self_shield_energy_capacity) do
-		modifier_list.reattach(modifiers):listen(function(new_value) refresh_self_shields(game.forces[force]) end)
+		local force = assert(game.forces[force], 'force ' .. force .. ' is missing, and was not cleaned up during script.on_configuration_changed or on_force_merging')
+		modifier_list.reattach(modifiers):listen(function(new_value) refresh_self_shields(force) end)
 	end
 
 	for _, modifiers in pairs(provider_shield_hitpoints_per_tick) do
@@ -56,11 +58,13 @@ on_setup_globals(function()
 	end
 
 	for force, modifiers in pairs(provider_shield_max_health) do
-		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_max_health(game.forces[force]) end)
+		local force = assert(game.forces[force], 'force ' .. force .. ' is missing, and was not cleaned up during script.on_configuration_changed or on_force_merging')
+		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_max_health(force) end)
 	end
 
 	for force, modifiers in pairs(provider_shield_energy_capacity) do
-		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_energy_capacity(game.forces[force]) end)
+		local force = assert(game.forces[force], 'force ' .. force .. ' is missing, and was not cleaned up during script.on_configuration_changed or on_force_merging')
+		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_energy_capacity(force) end)
 	end
 
 	self_hitpoints_per_tick = settings.global['shield-generators-hitpoints-base-rate-turret'].value / 60
@@ -80,6 +84,56 @@ on_config_changed(function()
 	for _, modifiers in pairs(provider_shield_hitpoints_per_tick) do modifiers:recalculate() end
 	for _, modifiers in pairs(provider_shield_max_health) do modifiers:recalculate() end
 	for _, modifiers in pairs(provider_shield_energy_capacity) do modifiers:recalculate() end
+end)
+
+script_hook(defines.events.on_force_reset, function(event)
+	self_shield_hitpoints_per_tick[event.force.name] = nil
+	self_shield_max_health[event.force.name] = nil
+	self_shield_energy_capacity[event.force.name] = nil
+	provider_shield_hitpoints_per_tick[event.force.name] = nil
+	provider_shield_max_health[event.force.name] = nil
+	provider_shield_energy_capacity[event.force.name] = nil
+end)
+
+script_hook(defines.events.on_force_created, function(event)
+	self_shield_hitpoints_per_tick[event.force.name] = nil
+	self_shield_max_health[event.force.name] = nil
+	self_shield_energy_capacity[event.force.name] = nil
+	provider_shield_hitpoints_per_tick[event.force.name] = nil
+	provider_shield_max_health[event.force.name] = nil
+	provider_shield_energy_capacity[event.force.name] = nil
+end)
+
+script_hook(defines.events.on_forces_merging, function(event)
+	self_shield_hitpoints_per_tick[event.source.name] = nil
+	self_shield_max_health[event.source.name] = nil
+	self_shield_energy_capacity[event.source.name] = nil
+	provider_shield_hitpoints_per_tick[event.source.name] = nil
+	provider_shield_max_health[event.source.name] = nil
+	provider_shield_energy_capacity[event.source.name] = nil
+end)
+
+local function cleanup_missing_forces(modifiers)
+	local to_remove = {}
+
+	for name in pairs(modifiers) do
+		if not game.forces[name] then
+			table.insert(to_remove, name)
+		end
+	end
+
+	for _, name in ipairs(to_remove) do
+		modifiers[name] = nil
+	end
+end
+
+on_config_changed(function()
+	cleanup_missing_forces(self_shield_hitpoints_per_tick)
+	cleanup_missing_forces(self_shield_max_health)
+	cleanup_missing_forces(self_shield_energy_capacity)
+	cleanup_missing_forces(provider_shield_hitpoints_per_tick)
+	cleanup_missing_forces(provider_shield_max_health)
+	cleanup_missing_forces(provider_shield_energy_capacity)
 end)
 
 script_hook(defines.events.on_runtime_mod_setting_changed, function(event)
