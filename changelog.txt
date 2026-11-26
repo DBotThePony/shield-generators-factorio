@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 1.0.0
-Date: 2026-11-24
+Date: 2026-11-26
   API:
     - External Lua API interface (either through LuaRemote or convenient Lua file you can cross-include in your mod), allowing other mods to drive Shield Generators behavior
   Changes:
