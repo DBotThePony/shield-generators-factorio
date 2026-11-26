@@ -40,7 +40,7 @@ return function()
 			local tech = force.technologies['shield-generators-turret-shields-basics']
 
 			if tech and tech.researched then
-				storage.self_shield_forces[force] = {['shield-generators'] = true}
+				storage.self_shield_forces[force.name] = {['shield-generators'] = true}
 			end
 		end
 
@@ -48,8 +48,8 @@ return function()
 			local tech = force.technologies[name]
 
 			if tech and tech.researched then
-				storage.self_shield_hitpoints_per_tick[force] = storage.self_shield_hitpoints_per_tick[force] or make_modifiers(self_hitpoints_per_tick, 0.1)
-				storage.self_shield_hitpoints_per_tick[force].base_multiplications[name] = value / 100
+				storage.self_shield_hitpoints_per_tick[force.name] = storage.self_shield_hitpoints_per_tick[force.name] or make_modifiers(self_hitpoints_per_tick, 0.1)
+				storage.self_shield_hitpoints_per_tick[force.name].base_multiplications[name] = value / 100
 			end
 		end
 
@@ -57,8 +57,8 @@ return function()
 			local tech = force.technologies[name]
 
 			if tech and tech.researched then
-				storage.self_shield_energy_capacity[force] = storage.self_shield_energy_capacity[force] or make_modifiers(self_shield_energy_capacity_base, 0.01)
-				storage.self_shield_energy_capacity[force].base_multiplications[name] = value / 100
+				storage.self_shield_energy_capacity[force.name] = storage.self_shield_energy_capacity[force.name] or make_modifiers(self_shield_energy_capacity_base, 0.01)
+				storage.self_shield_energy_capacity[force.name].base_multiplications[name] = value / 100
 			end
 		end
 
@@ -66,8 +66,8 @@ return function()
 			local tech = force.technologies[name]
 
 			if tech and tech.researched then
-				storage.provider_shield_hitpoints_per_tick[force] = storage.provider_shield_hitpoints_per_tick[force] or make_modifiers(provider_shield_hitpoints_per_tick_base, 0.1)
-				storage.provider_shield_hitpoints_per_tick[force].base_multiplications[name] = value / 100
+				storage.provider_shield_hitpoints_per_tick[force.name] = storage.provider_shield_hitpoints_per_tick[force.name] or make_modifiers(provider_shield_hitpoints_per_tick_base, 0.1)
+				storage.provider_shield_hitpoints_per_tick[force.name].base_multiplications[name] = value / 100
 			end
 		end
 
@@ -75,8 +75,8 @@ return function()
 			local tech = force.technologies['shield-generators-superconducting-shields']
 
 			if tech and tech.researched then
-				storage.provider_shield_max_health[force] = storage.provider_shield_max_health[force] or make_modifiers(provider_shield_max_health_base, 0.01)
-				storage.provider_shield_max_health[force].base_multiplications['shield-generators-superconducting-shields'] = CONSTANTS.SUPERCONDUCTING_PERCENT
+				storage.provider_shield_max_health[force.name] = storage.provider_shield_max_health[force.name] or make_modifiers(provider_shield_max_health_base, 0.01)
+				storage.provider_shield_max_health[force.name].base_multiplications['shield-generators-superconducting-shields'] = CONSTANTS.SUPERCONDUCTING_PERCENT
 			end
 		end
 	end

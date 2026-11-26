@@ -44,11 +44,11 @@ on_setup_globals(function()
 	end
 
 	for force, modifiers in pairs(self_shield_max_health) do
-		modifier_list.reattach(modifiers, function(new_value) refresh_self_shield_health(force, new_value) end)
+		modifier_list.reattach(modifiers, function(new_value) refresh_self_shield_health(game.forces[force], new_value) end)
 	end
 
 	for force, modifiers in pairs(self_shield_energy_capacity) do
-		modifier_list.reattach(modifiers):listen(function(new_value) refresh_self_shields(force) end)
+		modifier_list.reattach(modifiers):listen(function(new_value) refresh_self_shields(game.forces[force]) end)
 	end
 
 	for _, modifiers in pairs(provider_shield_hitpoints_per_tick) do
@@ -56,11 +56,11 @@ on_setup_globals(function()
 	end
 
 	for force, modifiers in pairs(provider_shield_max_health) do
-		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_max_health(force) end)
+		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_max_health(game.forces[force]) end)
 	end
 
 	for force, modifiers in pairs(provider_shield_energy_capacity) do
-		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_energy_capacity(force) end)
+		modifier_list.reattach(modifiers):listen(function(new_value) refresh_provider_shields_energy_capacity(game.forces[force]) end)
 	end
 
 	self_hitpoints_per_tick = settings.global['shield-generators-hitpoints-base-rate-turret'].value / 60
@@ -70,6 +70,16 @@ on_setup_globals(function()
 	provider_shield_hitpoints_per_tick_base = settings.global['shield-generators-hitpoints-base-rate-provider'].value / 60
 	provider_shield_max_health_base = settings.global['shield-generators-multiplier'].value / 100.0
 	provider_shield_energy_capacity_base = settings.global['shield-generators-provider-capacity'].value
+end)
+
+on_config_changed(function()
+	-- migrations don't recalculate modifiers by themselves
+	for _, modifiers in pairs(self_shield_hitpoints_per_tick) do modifiers:recalculate() end
+	for _, modifiers in pairs(self_shield_max_health) do modifiers:recalculate() end
+	for _, modifiers in pairs(self_shield_energy_capacity) do modifiers:recalculate() end
+	for _, modifiers in pairs(provider_shield_hitpoints_per_tick) do modifiers:recalculate() end
+	for _, modifiers in pairs(provider_shield_max_health) do modifiers:recalculate() end
+	for _, modifiers in pairs(provider_shield_energy_capacity) do modifiers:recalculate() end
 end)
 
 script_hook(defines.events.on_runtime_mod_setting_changed, function(event)
@@ -128,12 +138,12 @@ function api.enable_self_shields(force, label)
 		error('Label should be a string, ' .. type(label) .. ' given')
 	end
 
-	local force_data = self_shield_forces[force]
+	local force_data = self_shield_forces[force.name]
 	local first = false
 
 	if not force_data then
 		force_data = {}
-		self_shield_forces[force] = force_data
+		self_shield_forces[force.name] = force_data
 	end
 
 	if not force_data[label] then
@@ -164,7 +174,7 @@ function api.disable_self_shields(force, label)
 		error('Label should be a string, ' .. type(label) .. ' given')
 	end
 
-	local force_data = self_shield_forces[force]
+	local force_data = self_shield_forces[force.name]
 
 	if not force_data then
 		return false
@@ -174,7 +184,7 @@ function api.disable_self_shields(force, label)
 		force_data[label] = nil
 
 		if next(force_data) == nil then
-			self_shield_forces[force] = nil
+			self_shield_forces[force.name] = nil
 
 			for name, surface in pairs(game.surfaces) do
 				local found = surface.find_entities_filtered({
@@ -198,7 +208,7 @@ end
 
 function api.self_shield_labels(force)
 	local data = {}
-	local get = self_shield_forces[force]
+	local get = self_shield_forces[force.name]
 
 	if get then
 		for k in pairs(get) do
@@ -210,42 +220,43 @@ function api.self_shield_labels(force)
 end
 
 function api.self_shield_hitpoints_per_tick(force)
-	local modifier = self_shield_hitpoints_per_tick[force]
+	local modifier = self_shield_hitpoints_per_tick[force.name]
 	return modifier and modifier.computed or self_hitpoints_per_tick
 end
 
 function api.self_shield_max_health(force)
-	local modifier = self_shield_max_health[force]
+	local modifier = self_shield_max_health[force.name]
 	return modifier and modifier.computed or self_max_health_base
 end
 
 function api.self_shield_energy_capacity(force)
-	local modifier = self_shield_energy_capacity[force]
+	local modifier = self_shield_energy_capacity[force.name]
 	return modifier and modifier.computed or self_shield_energy_capacity_base
 end
 
 function api.provider_shield_hitpoints_per_tick(force)
-	local modifier = provider_shield_hitpoints_per_tick[force]
+	local modifier = provider_shield_hitpoints_per_tick[force.name]
 	return modifier and modifier.computed or provider_shield_hitpoints_per_tick_base
 end
 
 function api.provider_shield_max_health(force)
-	local modifier = provider_shield_hitpoints_per_tick[force]
+	local modifier = provider_shield_hitpoints_per_tick[force.name]
 	return modifier and modifier.computed or provider_shield_max_health_base
 end
 
 function api.provider_shield_energy_capacity(force)
-	local modifier = provider_shield_energy_capacity[force]
+	local modifier = provider_shield_energy_capacity[force.name]
 	return modifier and modifier.computed or provider_shield_energy_capacity_base
 end
 
 local function make_modifier_api(target, base)
-	local function call(force, create, name, ...)
+	local function call(force_obj, create, name, ...)
 		local modifiers = storage[target]
+		local force = force_obj.name
 		local modifier = modifiers[force]
 
 		if not modifier and create then
-			modifier = base(force)
+			modifier = base(force_obj)
 			modifiers[force] = modifier
 		end
 
